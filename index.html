@@ -434,6 +434,71 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 }
 .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* Cor: faixa do topo, uma cor por velório e por cemitério */
+.top {
+  background: linear-gradient(135deg, #0e3344 0%, #1f6f8b 70%, #2a86a6 100%);
+  border-bottom: 3px solid #f0c36a;
+  color: #ffffff;
+}
+.top .brand h1 { color: #ffffff; }
+.top .sync { color: #d3e6ee; }
+.top .dot.live { background: #7fe0a3; }
+.top .icon-btn { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .28); }
+.top .icon-btn svg { stroke: #ffffff; }
+.top .search { background: rgba(255, 255, 255, .95); border-color: transparent; color: #17232d; }
+.top .search svg { stroke: #51616e; }
+.top .search input { color: #17232d; }
+.top .search input::placeholder { color: #51616e; }
+.top .search button { color: #1f5f7a; }
+.top :focus-visible { outline-color: #f0c36a; }
+
+.stat {
+  border-top: 4px solid var(--pc, var(--accent));
+  background: color-mix(in srgb, var(--pc, var(--accent)) 9%, var(--surface));
+}
+.stat .v { color: color-mix(in srgb, var(--pc, var(--accent)) 70%, var(--ink)); }
+
+.place {
+  border-left: 6px solid var(--pc, var(--accent));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--pc, var(--accent)) 12%, var(--surface)) 0%, var(--surface) 60%);
+}
+.place:active { background: color-mix(in srgb, var(--pc, var(--accent)) 22%, var(--surface)); }
+.place .mark { background: var(--pc, var(--accent)); color: #ffffff; }
+.place .pcount b { color: color-mix(in srgb, var(--pc, var(--accent)) 75%, var(--ink)); }
+.place .chev { color: var(--pc, var(--ink-2)); }
+
+.card { border-left: 5px solid var(--pc, var(--line)); }
+.card .chip.cem {
+  background: color-mix(in srgb, var(--pc, var(--accent)) 20%, var(--surface));
+  color: color-mix(in srgb, var(--pc, var(--accent)) 55%, var(--ink));
+}
+.card .time .t { color: color-mix(in srgb, var(--pc, var(--accent)) 45%, var(--ink)); }
+
+.local-head {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pc, var(--accent)) 82%, #000000) 0%, var(--pc, var(--accent)) 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.local-head h2 { color: #ffffff; }
+.local-head .sub { color: rgba(255, 255, 255, .85); }
+
+nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.filters button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* Avisos do cemitério: recolhidos, no fim da tela */
+.info {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.info summary { padding: 10px 14px; font-weight: 600; cursor: pointer; }
+.info-body { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.info-body p { margin: 0; font-size: 12.5px; overflow-wrap: anywhere; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -511,6 +576,7 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
     error: null,
     query: "",
     place: "",
+    cemColors: {},
     cemFilter: "",
     changed: {},       // id -> expira em (ms)
     prevSig: null
@@ -734,6 +800,7 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
   /* ---------- componentes ---------- */
   function serviceCard(s, now) {
     var c = el("button", "card");
+    if (!isBlank(s.cemiterio)) c.style.setProperty("--pc", cemColor(s.cemiterio));
     c.type = "button";
     var rel = relative(s, now);
     if (rel && rel.past) c.classList.add("past");
@@ -864,6 +931,8 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
     var q = fold(state.query.trim());
 
     var places = buildPlaces(m, now);
+    state.cemColors = {};
+    places.forEach(function (p) { if (p.kind === "notice") state.cemColors[cemKey(p.notice.title)] = p.color; });
 
     /* Resumo geral */
     var occupied = m.rooms.filter(function (r) { return r.service; });
@@ -876,6 +945,7 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
     var stats = $("stats"); clear(stats);
     function stat(k, v, small, sub) {
       var d = el("div", "stat");
+      d.style.setProperty("--pc", COLORS[[0, 2, 4][stats.childNodes.length % 3]]);
       d.appendChild(el("div", "k", k));
       var vv = el("div", "v num", v);
       if (small) vv.appendChild(el("small", null, small));
@@ -916,6 +986,7 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
       local.appendChild(el("div", "empty", "Este velório não está na planilha agora. Volte e escolha outro."));
     } else {
       var head = el("div", "local-head");
+      head.style.setProperty("--pc", place.color);
       head.appendChild(el("h2", null, place.name));
       if (place.sub) head.appendChild(el("div", "sub num", place.sub));
       local.appendChild(head);
@@ -953,13 +1024,13 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
           });
         }
       } else {
-        if (place.notice) local.appendChild(noticeCard(place.notice));
         var own = place.services.filter(function (s) { return matches(s, q); }).sort(byWhen);
         var t3 = el("div", "sec-title", "Serviços");
         t3.appendChild(el("span", null, own.length + (own.length === 1 ? " registro" : " registros")));
         local.appendChild(t3);
         own.forEach(function (s) { local.appendChild(serviceCard(s, now)); });
         if (!own.length) local.appendChild(el("div", "empty", q ? "Nenhum serviço corresponde à busca." : "Nenhum serviço neste velório agora."));
+        if (place.notice) local.appendChild(noticeCard(place.notice));
       }
     }
 
@@ -1022,7 +1093,7 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
       var chips = [{ cls: "ok", text: (m.rooms.length - occ.length) + " livres" }];
       if (nx) chips.push({ cls: "", text: "Próxima saída " + showTime(isBlank(nx.saida) ? nx.sep : nx.saida) });
       places.push({
-        slug: "central", kind: "central", name: "Velório Central", mark: "C",
+        slug: "central", kind: "central", color: COLORS[0], name: "Velório Central", mark: "C",
         sub: "Salas " + m.rooms[0].num + " a " + m.rooms[m.rooms.length - 1].num,
         count: occ.length, countLabel: occ.length === 1 ? "ocupada" : "ocupadas", chips: chips
       });
@@ -1034,7 +1105,7 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
       if (nx) chips.push({ cls: "", text: "Próxima saída " + showTime(isBlank(nx.saida) ? nx.sep : nx.saida) });
       if (!list.length) chips.push({ cls: "ok", text: "Sem serviços agora" });
       places.push({
-        slug: slugOf(n.title, used), kind: "notice", name: n.title.charAt(0) + n.title.slice(1).toLowerCase(), mark: n.title.charAt(0),
+        slug: slugOf(n.title, used), kind: "notice", color: COLORS[1 + (places.length - 1 + COLORS.length - 1) % (COLORS.length - 1)], name: n.title.charAt(0) + n.title.slice(1).toLowerCase(), mark: n.title.charAt(0),
         sub: n.phones.join(" · "), notice: n, services: list,
         count: list.length, countLabel: list.length === 1 ? "serviço" : "serviços", chips: chips
       });
@@ -1042,7 +1113,7 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
     var loose = m.services.filter(function (s) { return !s.sala && !s.section; });
     if (loose.length) {
       places.push({
-        slug: "outros", kind: "outros", name: "Outros serviços", mark: "+",
+        slug: "outros", kind: "outros", color: COLORS[4], name: "Outros serviços", mark: "+",
         sub: "Sem sala e sem velório definido", services: loose,
         count: loose.length, countLabel: loose.length === 1 ? "serviço" : "serviços", chips: []
       });
@@ -1054,16 +1125,29 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
       if (lib) ch.push({ cls: "ok", text: lib + (lib === 1 ? " liberado" : " liberados") });
       if (wait) ch.push({ cls: "warn", text: wait + " aguardando" });
       places.push({
-        slug: "iml", kind: "iml", name: "IML", mark: "IML",
+        slug: "iml", kind: "iml", color: COLORS[5], name: "IML", mark: "IML",
         sub: m.iml.phones.join(" · "),
         count: m.iml.items.length, countLabel: m.iml.items.length === 1 ? "registro" : "registros", chips: ch
       });
     }
     return places;
   }
+  var COLORS = ["#1f6f8b", "#2f7d5b", "#b8731d", "#7a4a8c", "#b24a62", "#4a5bb5"];
+  function cemKey(name) {
+    var k = fold(name).replace(/[^A-Z]/g, "");
+    return k.charAt(0) + k.slice(-4);
+  }
+  function cemColor(name) {
+    var k = cemKey(name);
+    if (state.cemColors && state.cemColors[k]) return state.cemColors[k];
+    var h = 0;
+    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 997;
+    return COLORS[[0, 5, 4][h % 3]];
+  }
   function placeCard(p) {
     var a = el("a", "place");
     a.href = "#" + p.slug;
+    a.style.setProperty("--pc", p.color);
     var mark = el("div", "mark" + (p.mark.length > 1 ? " small" : ""), p.mark);
     mark.setAttribute("aria-hidden", "true");
     a.appendChild(mark);
@@ -1094,17 +1178,18 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
     return ph;
   }
   function noticeCard(n) {
-    var card = el("div", "notice");
-    card.appendChild(el("h3", null, "Avisos e horários"));
-    if (n.phones.length) card.appendChild(phoneRow(n.phones));
-    if (n.text) card.appendChild(el("p", null, n.text.replace(/^["“”\s]+|["“”\s]+$/g, "")));
-    if (n.extra) card.appendChild(el("p", null, n.extra));
-    n.notes.forEach(function (t) { card.appendChild(el("p", null, t)); });
+    var card = el("details", "info");
+    card.appendChild(el("summary", null, "Telefone e horários do cemitério"));
+    var box = el("div", "info-body");
+    if (n.phones.length) box.appendChild(phoneRow(n.phones));
     if (n.slots.length) {
       var sl = el("div", "slots");
       n.slots.forEach(function (t) { sl.appendChild(el("span", "num", t)); });
-      card.appendChild(sl);
+      box.appendChild(sl);
     }
+    var txt = [n.text.replace(/^["“”\s]+|["“”\s]+$/g, "")].concat(n.notes).filter(function (t) { return t; }).join(" · ");
+    if (txt) box.appendChild(el("p", null, txt));
+    card.appendChild(box);
     return card;
   }
   function imlCard(it) {
