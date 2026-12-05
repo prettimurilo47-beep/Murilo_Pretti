@@ -1093,7 +1093,7 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
       var chips = [{ cls: "ok", text: (m.rooms.length - occ.length) + " livres" }];
       if (nx) chips.push({ cls: "", text: "Próxima saída " + showTime(isBlank(nx.saida) ? nx.sep : nx.saida) });
       places.push({
-        slug: "central", kind: "central", color: COLORS[0], name: "Velório Central", mark: "C",
+        slug: "central", kind: "central", color: COLORS[0], name: "Central", mark: "C",
         sub: "Salas " + m.rooms[0].num + " a " + m.rooms[m.rooms.length - 1].num,
         count: occ.length, countLabel: occ.length === 1 ? "ocupada" : "ocupadas", chips: chips
       });
@@ -1130,6 +1130,15 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
         count: m.iml.items.length, countLabel: m.iml.items.length === 1 ? "registro" : "registros", chips: ch
       });
     }
+    function rank(p) {
+      if (p.kind === "central") return 0;
+      if (p.kind === "notice") return fold(p.name).indexOf("IPE") === 0 ? 1 : 2;
+      if (p.kind === "iml") return 3;
+      return 4;
+    }
+    places = places.map(function (p, i) { return { p: p, i: i }; })
+      .sort(function (x, y) { return rank(x.p) - rank(y.p) || x.i - y.i; })
+      .map(function (x) { return x.p; });
     return places;
   }
   var COLORS = ["#1f6f8b", "#2f7d5b", "#b8731d", "#7a4a8c", "#b24a62", "#4a5bb5"];
