@@ -326,7 +326,7 @@ main {
   display: flex; flex-direction: column; gap: 6px;
 }
 .iml .name { font-weight: 600; overflow-wrap: anywhere; }
-.iml .place { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.iml .place-of { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
 
 .empty { text-align: center; color: var(--ink-2); padding: 28px 12px; font-size: 14px; border: 1px dashed var(--line); border-radius: 12px; }
 .skel { height: 72px; border-radius: 14px; background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: sh 1.4s linear infinite; border: 1px solid var(--line); }
@@ -335,7 +335,7 @@ main {
 /* Abas */
 nav {
   flex: none;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(2, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--line);
   padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
@@ -356,6 +356,45 @@ nav a .count {
   font-size: 10.5px; line-height: 17px; text-align: center;
 }
 nav a .count:empty { display: none; }
+
+/* Escolha do velório */
+.place {
+  text-decoration: none; color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 12px 14px 14px;
+  display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center;
+  box-shadow: var(--shadow);
+}
+.place:active { background: var(--accent-soft); }
+.place .mark {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center;
+  font-family: var(--display); font-stretch: 80%; font-weight: 800; font-size: 26px; line-height: 1;
+}
+.place .mark.small { font-size: 15px; letter-spacing: .04em; }
+.place .body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.place .pname { font-family: var(--display); font-stretch: 88%; font-weight: 700; font-size: 19px; line-height: 1.15; overflow-wrap: anywhere; }
+.place .psub { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.place .pcount { text-align: center; min-width: 52px; }
+.place .pcount b { display: block; font-family: var(--display); font-stretch: 85%; font-weight: 700; font-size: 26px; line-height: 1; }
+.place .pcount span { font-size: 11px; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.place .chev { font-size: 26px; color: var(--ink-2); line-height: 1; }
+.back {
+  align-self: flex-start;
+  text-decoration: none; color: var(--accent); font-weight: 600; font-size: 14.5px;
+  padding: 8px 14px 8px 10px; border-radius: 99px; background: var(--accent-soft);
+}
+.back::before { content: "‹ "; font-size: 17px; }
+.local-head h2 { margin: 0; font-family: var(--display); font-stretch: 85%; font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: .01em; }
+.local-head .sub { color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+.phones { display: flex; flex-wrap: wrap; gap: 6px; }
+.phones a {
+  text-decoration: none; color: var(--accent); font-weight: 600; font-size: 14px;
+  background: var(--accent-soft); padding: 4px 10px; border-radius: 99px;
+}
 
 /* Detalhe */
 .scrim {
@@ -422,46 +461,29 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
   <main id="main">
     <div id="alerts"></div>
 
-    <section class="view" id="v-salas" aria-label="Salas">
+    <section class="view" id="v-inicio" aria-label="Velórios">
       <div class="stats" id="stats"></div>
-      <div class="sec-title">Salas ocupadas <span id="occCount"></span></div>
-      <div class="list" id="rooms">
-        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
-      </div>
-      <div class="sec-title">Salas livres <span id="freeCount"></span></div>
-      <div class="free" id="free"></div>
+      <div id="home" class="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </section>
+
+    <section class="view" id="v-local" aria-label="Velório escolhido">
+      <div id="local" class="list"><div class="skel"></div><div class="skel"></div></div>
     </section>
 
     <section class="view" id="v-agenda" aria-label="Agenda">
       <div class="filters" id="filters" role="group" aria-label="Filtrar por cemitério"></div>
       <div id="agenda" class="list"><div class="skel"></div><div class="skel"></div></div>
     </section>
-
-    <section class="view" id="v-cemiterios" aria-label="Cemitérios">
-      <div id="cems" class="list"><div class="skel"></div></div>
-    </section>
-
-    <section class="view" id="v-iml" aria-label="IML">
-      <div id="iml" class="list"><div class="skel"></div></div>
-    </section>
   </main>
 
   <nav aria-label="Seções">
-    <a href="#salas" data-tab="salas">
+    <a href="#inicio" data-tab="inicio">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M2 21h20M16 9h3a1 1 0 0 1 1 1v11"/><circle cx="12" cy="12" r=".6"/></svg>
-      Salas<span class="count" id="c-salas"></span>
+      Velórios
     </a>
     <a href="#agenda" data-tab="agenda">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-      Agenda<span class="count" id="c-agenda"></span>
-    </a>
-    <a href="#cemiterios" data-tab="cemiterios">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-      Cemitérios
-    </a>
-    <a href="#iml" data-tab="iml">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l4 4v12H4V4z" transform="translate(0 0)"/><path d="M8 12h8M8 16h5"/></svg>
-      IML<span class="count" id="c-iml"></span>
+      Agenda geral<span class="count" id="c-agenda"></span>
     </a>
   </nav>
 </div>
@@ -481,7 +503,6 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
   var TOOL = "get_values";
   var INPUT = { spreadsheetId: SHEET_ID, range: "A1:O300" };
   var POLL_MS = 30000;
-  var TABS = ["salas", "agenda", "cemiterios", "iml"];
 
   var state = {
     model: null,       // dados interpretados da planilha
@@ -489,6 +510,7 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
     status: "connecting",
     error: null,
     query: "",
+    place: "",
     cemFilter: "",
     changed: {},       // id -> expira em (ms)
     prevSig: null
@@ -834,23 +856,23 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
     var m = state.model;
     if (!m) {
       if (state.status === "error") {
-        ["rooms", "agenda", "cems", "iml"].forEach(function (id) { clear($(id)); });
-        clear($("free")); clear($("stats"));
+        ["home", "local", "agenda", "stats"].forEach(function (id) { clear($(id)); });
       }
       return;
     }
     var now = new Date();
     var q = fold(state.query.trim());
 
-    /* Salas */
+    var places = buildPlaces(m, now);
+
+    /* Resumo geral */
     var occupied = m.rooms.filter(function (r) { return r.service; });
     var free = m.rooms.filter(function (r) { return !r.service; });
-    var todays = m.services.filter(function (s) { return s.date && sameDay(s.date, now); });
     var uniqueToday = {};
-    todays.forEach(function (s) { uniqueToday[fold(s.nome).replace(/\s*\(.*$/, "").trim()] = 1; });
-    var upcoming = m.services.filter(function (s) { return s.when && s.when >= now - 60000; })
-      .sort(function (x, y) { return x.when - y.when; })[0];
-
+    m.services.forEach(function (s) {
+      if (s.date && sameDay(s.date, now)) uniqueToday[fold(s.nome).replace(/\s*\(.*$/, "").trim()] = 1;
+    });
+    var upcoming = nextOf(m.services, now);
     var stats = $("stats"); clear(stats);
     function stat(k, v, small, sub) {
       var d = el("div", "stat");
@@ -861,28 +883,87 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
       if (sub) d.appendChild(el("div", "s", sub));
       stats.appendChild(d);
     }
-    stat("Ocupadas", String(occupied.length), " / " + m.rooms.length, free.length + (free.length === 1 ? " livre" : " livres"));
+    stat("Salas", String(occupied.length), " / " + m.rooms.length, "ocupadas");
     stat("Hoje", String(Object.keys(uniqueToday).length), "", "sepultamentos");
-    if (upcoming) stat("Próxima saída", showTime(upcoming.saida || upcoming.sep), "", (upcoming.sala ? "Sala " + upcoming.sala : "Sem sala") + (sameDay(upcoming.when, now) ? "" : " · " + upcoming.data));
+    if (upcoming) stat("Próxima saída", showTime(isBlank(upcoming.saida) ? upcoming.sep : upcoming.saida), "", (upcoming.sala ? "Sala " + upcoming.sala : (upcoming.section || "Sem sala")) + (sameDay(upcoming.when, now) ? "" : " · " + upcoming.data));
     else stat("Próxima saída", "—", "", "nenhuma prevista");
 
-    var rooms = $("rooms"); clear(rooms);
-    var occShown = occupied.filter(function (r) { return matches(r.service, q); });
-    occShown.forEach(function (r) { rooms.appendChild(serviceCard(r.service, now)); });
-    if (!occShown.length) rooms.appendChild(el("div", "empty", q ? "Nenhuma sala ocupada corresponde à busca." : "Nenhuma sala ocupada no momento."));
-    $("occCount").textContent = occupied.length + " de " + m.rooms.length;
+    /* Início: escolha do velório, ou resultado da busca */
+    var home = $("home"); clear(home);
+    if (q) {
+      var found = m.services.filter(function (s) { return matches(s, q); }).sort(byWhen);
+      var foundIml = m.iml ? m.iml.items.filter(function (it) { return matches(it, q); }) : [];
+      var th = el("div", "sec-title", "Resultado da busca");
+      th.appendChild(el("span", null, (found.length + foundIml.length) + " encontrados"));
+      home.appendChild(th);
+      found.forEach(function (s) { home.appendChild(serviceCard(s, now)); });
+      foundIml.forEach(function (it) { home.appendChild(imlCard(it)); });
+      if (!found.length && !foundIml.length) home.appendChild(el("div", "empty", "Nada encontrado para essa busca."));
+    } else {
+      var tp = el("div", "sec-title", "Escolha o velório");
+      tp.appendChild(el("span", null, places.length + " locais"));
+      home.appendChild(tp);
+      places.forEach(function (p) { home.appendChild(placeCard(p)); });
+    }
 
-    var freeBox = $("free"); clear(freeBox);
-    free.forEach(function (r) {
-      var d = el("div");
-      d.appendChild(el("b", "num", String(r.num)));
-      d.appendChild(el("i", null, "livre"));
-      d.setAttribute("aria-label", "Sala " + r.num + " livre");
-      freeBox.appendChild(d);
-    });
-    $("freeCount").textContent = String(free.length);
+    /* Velório escolhido */
+    var local = $("local"); clear(local);
+    var place = null;
+    places.forEach(function (p) { if (p.slug === state.place) place = p; });
+    var back = el("a", "back", "Todos os velórios"); back.href = "#inicio";
+    local.appendChild(back);
+    if (!place) {
+      local.appendChild(el("div", "empty", "Este velório não está na planilha agora. Volte e escolha outro."));
+    } else {
+      var head = el("div", "local-head");
+      head.appendChild(el("h2", null, place.name));
+      if (place.sub) head.appendChild(el("div", "sub num", place.sub));
+      local.appendChild(head);
 
-    /* Agenda */
+      if (place.kind === "central") {
+        var t1 = el("div", "sec-title", "Salas ocupadas");
+        t1.appendChild(el("span", null, occupied.length + " de " + m.rooms.length));
+        local.appendChild(t1);
+        var occShown = occupied.filter(function (r) { return matches(r.service, q); });
+        occShown.forEach(function (r) { local.appendChild(serviceCard(r.service, now)); });
+        if (!occShown.length) local.appendChild(el("div", "empty", q ? "Nenhuma sala ocupada corresponde à busca." : "Nenhuma sala ocupada no momento."));
+        var t2 = el("div", "sec-title", "Salas livres");
+        t2.appendChild(el("span", null, String(free.length)));
+        local.appendChild(t2);
+        var freeBox = el("div", "free");
+        free.forEach(function (r) {
+          var d = el("div");
+          d.appendChild(el("b", "num", String(r.num)));
+          d.appendChild(el("i", null, "livre"));
+          d.setAttribute("aria-label", "Sala " + r.num + " livre");
+          freeBox.appendChild(d);
+        });
+        local.appendChild(freeBox);
+      } else if (place.kind === "iml") {
+        if (m.iml.phones.length) local.appendChild(phoneRow(m.iml.phones));
+        var items = m.iml.items.filter(function (it) { return matches(it, q); });
+        items.forEach(function (it) { local.appendChild(imlCard(it)); });
+        if (!items.length) local.appendChild(el("div", "empty", q ? "Nenhum registro do IML corresponde à busca." : "Nenhum registro no IML."));
+        if (m.iml.extras.length) {
+          var tt = el("div", "sec-title", "Outras anotações");
+          tt.appendChild(el("span", null, "coluna G da planilha"));
+          local.appendChild(tt);
+          m.iml.extras.forEach(function (x) {
+            var c2 = el("div", "iml"); c2.appendChild(el("div", "name", x)); local.appendChild(c2);
+          });
+        }
+      } else {
+        if (place.notice) local.appendChild(noticeCard(place.notice));
+        var own = place.services.filter(function (s) { return matches(s, q); }).sort(byWhen);
+        var t3 = el("div", "sec-title", "Serviços");
+        t3.appendChild(el("span", null, own.length + (own.length === 1 ? " registro" : " registros")));
+        local.appendChild(t3);
+        own.forEach(function (s) { local.appendChild(serviceCard(s, now)); });
+        if (!own.length) local.appendChild(el("div", "empty", q ? "Nenhum serviço corresponde à busca." : "Nenhum serviço neste velório agora."));
+      }
+    }
+
+    /* Agenda geral */
     var cems = [];
     m.services.forEach(function (s) { var c = fold(s.cemiterio); if (!isBlank(c) && cems.indexOf(c) === -1) cems.push(c); });
     cems.sort();
@@ -894,13 +975,9 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
       b.addEventListener("click", function () { state.cemFilter = c; render(); });
       fbox.appendChild(b);
     });
-
     var list = m.services.filter(function (s) {
       return matches(s, q) && (!state.cemFilter || fold(s.cemiterio) === state.cemFilter);
-    }).sort(function (x, y) {
-      var dx = x.date ? x.date.getTime() : Infinity, dy = y.date ? y.date.getTime() : Infinity;
-      return dx - dy || x.sortT - y.sortT || (x.sala || 99) - (y.sala || 99);
-    });
+    }).sort(byWhen);
     var agenda = $("agenda"); clear(agenda);
     var lastKey = null;
     list.forEach(function (s) {
@@ -915,94 +992,149 @@ dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
       agenda.appendChild(serviceCard(s, now));
     });
     if (!list.length) agenda.appendChild(el("div", "empty", "Nenhum serviço encontrado com esses filtros."));
-
-    /* Cemitérios */
-    var cbox = $("cems"); clear(cbox);
-    m.notices.forEach(function (n) {
-      var card = el("div", "notice");
-      card.appendChild(el("h3", null, n.title));
-      if (n.phones.length) {
-        var ph = el("div", "phones");
-        n.phones.forEach(function (p) {
-          var a = el("a", "num", "☎ " + p);
-          a.href = "tel:" + p.replace(/[^\d+]/g, "");
-          ph.appendChild(a);
-        });
-        card.appendChild(ph);
-      }
-      if (n.text) card.appendChild(el("p", null, n.text.replace(/^["“”\s]+|["“”\s]+$/g, "")));
-      if (n.extra) card.appendChild(el("p", null, n.extra));
-      n.notes.forEach(function (t) { card.appendChild(el("p", null, t)); });
-      if (n.slots.length) {
-        var sl = el("div", "slots");
-        n.slots.forEach(function (t) { sl.appendChild(el("span", "num", t)); });
-        card.appendChild(sl);
-      }
-      cbox.appendChild(card);
-      var own = m.services.filter(function (s) { return !s.sala && s.section === n.title && matches(s, q); })
-        .sort(function (x, y) { return (x.date ? x.date.getTime() : Infinity) - (y.date ? y.date.getTime() : Infinity) || x.sortT - y.sortT; });
-      own.forEach(function (s) { cbox.appendChild(serviceCard(s, now)); });
-    });
-    if (!m.notices.length) cbox.appendChild(el("div", "empty", "Nenhum aviso de cemitério na planilha."));
-
-    /* IML */
-    var ibox = $("iml"); clear(ibox);
-    if (m.iml) {
-      if (m.iml.phones.length) {
-        var head = el("div", "notice");
-        head.appendChild(el("h3", null, "IML"));
-        var ph2 = el("div", "phones");
-        m.iml.phones.forEach(function (p) {
-          var a = el("a", "num", "☎ " + p); a.href = "tel:" + p.replace(/[^\d+]/g, ""); ph2.appendChild(a);
-        });
-        head.appendChild(ph2);
-        ibox.appendChild(head);
-      }
-      var items = m.iml.items.filter(function (it) { return matches(it, q); });
-      items.forEach(function (it) {
-        var c = el("div", "iml");
-        if (state.changed[it.id] > Date.now()) c.style.borderColor = "var(--accent)";
-        c.appendChild(el("div", "name", it.nome));
-        if (it.origem) c.appendChild(el("div", "place", it.origem));
-        var meta = el("div", "meta");
-        if (it.situacao) {
-          var f = fold(it.situacao);
-          meta.appendChild(el("span", "chip " + (f.indexOf("LIBERADO") !== -1 ? "ok" : "cem"), it.situacao));
-        } else {
-          meta.appendChild(el("span", "chip warn", "Aguardando"));
-        }
-        if (it.urna) meta.appendChild(el("span", "chip", "Urna " + it.urna));
-        if (it.ornamentacao) meta.appendChild(el("span", "chip", it.ornamentacao));
-        c.appendChild(meta);
-        ibox.appendChild(c);
-      });
-      if (!items.length) ibox.appendChild(el("div", "empty", q ? "Nenhum registro do IML corresponde à busca." : "Nenhum registro no IML."));
-      if (m.iml.extras.length) {
-        var tt = el("div", "sec-title", "Outras anotações");
-        tt.appendChild(el("span", null, "coluna G da planilha"));
-        ibox.appendChild(tt);
-        m.iml.extras.forEach(function (x) {
-          var c2 = el("div", "iml"); c2.appendChild(el("div", "name", x)); ibox.appendChild(c2);
-        });
-      }
-    } else {
-      ibox.appendChild(el("div", "empty", "A planilha não tem a seção IML."));
-    }
-
-    $("c-salas").textContent = occupied.length ? String(occupied.length) : "";
     $("c-agenda").textContent = m.services.length ? String(m.services.length) : "";
-    $("c-iml").textContent = m.iml && m.iml.items.length ? String(m.iml.items.length) : "";
+  }
+
+  /* ---------- velórios ---------- */
+  function byWhen(x, y) {
+    var dx = x.date ? x.date.getTime() : Infinity, dy = y.date ? y.date.getTime() : Infinity;
+    return dx - dy || x.sortT - y.sortT || (x.sala || 99) - (y.sala || 99);
+  }
+  function nextOf(list, now) {
+    return list.filter(function (s) { return s.when && s.when >= now - 60000; })
+      .sort(function (x, y) { return x.when - y.when; })[0] || null;
+  }
+  function slugOf(text, used) {
+    var base = fold(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "local";
+    var reserved = ["inicio", "agenda", "central", "iml", "outros", "settings", "sidebar", "customize", "upgrade", "downloads"];
+    var s = reserved.indexOf(base) !== -1 ? "local-" + base : base, n = 2;
+    while (used[s]) { s = base + "-" + n; n++; }
+    used[s] = 1;
+    return s;
+  }
+  function buildPlaces(m, now) {
+    var places = [], used = {};
+    function todayCount(list) { return list.filter(function (s) { return s.date && sameDay(s.date, now); }).length; }
+
+    if (m.rooms.length) {
+      var occ = m.rooms.filter(function (r) { return r.service; });
+      var nx = nextOf(occ.map(function (r) { return r.service; }), now);
+      var chips = [{ cls: "ok", text: (m.rooms.length - occ.length) + " livres" }];
+      if (nx) chips.push({ cls: "", text: "Próxima saída " + showTime(isBlank(nx.saida) ? nx.sep : nx.saida) });
+      places.push({
+        slug: "central", kind: "central", name: "Velório Central", mark: "C",
+        sub: "Salas " + m.rooms[0].num + " a " + m.rooms[m.rooms.length - 1].num,
+        count: occ.length, countLabel: occ.length === 1 ? "ocupada" : "ocupadas", chips: chips
+      });
+    }
+    m.notices.forEach(function (n) {
+      var list = m.services.filter(function (s) { return !s.sala && s.section === n.title; });
+      var chips = [], t = todayCount(list), nx = nextOf(list, now);
+      if (t) chips.push({ cls: "cem", text: t + " hoje" });
+      if (nx) chips.push({ cls: "", text: "Próxima saída " + showTime(isBlank(nx.saida) ? nx.sep : nx.saida) });
+      if (!list.length) chips.push({ cls: "ok", text: "Sem serviços agora" });
+      places.push({
+        slug: slugOf(n.title, used), kind: "notice", name: n.title.charAt(0) + n.title.slice(1).toLowerCase(), mark: n.title.charAt(0),
+        sub: n.phones.join(" · "), notice: n, services: list,
+        count: list.length, countLabel: list.length === 1 ? "serviço" : "serviços", chips: chips
+      });
+    });
+    var loose = m.services.filter(function (s) { return !s.sala && !s.section; });
+    if (loose.length) {
+      places.push({
+        slug: "outros", kind: "outros", name: "Outros serviços", mark: "+",
+        sub: "Sem sala e sem velório definido", services: loose,
+        count: loose.length, countLabel: loose.length === 1 ? "serviço" : "serviços", chips: []
+      });
+    }
+    if (m.iml) {
+      var lib = m.iml.items.filter(function (it) { return fold(it.situacao).indexOf("LIBERADO") !== -1; }).length;
+      var wait = m.iml.items.filter(function (it) { return !it.situacao; }).length;
+      var ch = [];
+      if (lib) ch.push({ cls: "ok", text: lib + (lib === 1 ? " liberado" : " liberados") });
+      if (wait) ch.push({ cls: "warn", text: wait + " aguardando" });
+      places.push({
+        slug: "iml", kind: "iml", name: "IML", mark: "IML",
+        sub: m.iml.phones.join(" · "),
+        count: m.iml.items.length, countLabel: m.iml.items.length === 1 ? "registro" : "registros", chips: ch
+      });
+    }
+    return places;
+  }
+  function placeCard(p) {
+    var a = el("a", "place");
+    a.href = "#" + p.slug;
+    var mark = el("div", "mark" + (p.mark.length > 1 ? " small" : ""), p.mark);
+    mark.setAttribute("aria-hidden", "true");
+    a.appendChild(mark);
+    var body = el("div", "body");
+    body.appendChild(el("div", "pname", p.name));
+    if (p.sub) body.appendChild(el("div", "psub num", p.sub));
+    if (p.chips.length) {
+      var meta = el("div", "meta");
+      p.chips.forEach(function (c) { meta.appendChild(el("span", "chip num " + c.cls, c.text)); });
+      body.appendChild(meta);
+    }
+    a.appendChild(body);
+    var cnt = el("div", "pcount");
+    cnt.appendChild(el("b", "num", String(p.count)));
+    cnt.appendChild(el("span", null, p.countLabel));
+    a.appendChild(cnt);
+    var chev = el("div", "chev", "›"); chev.setAttribute("aria-hidden", "true");
+    a.appendChild(chev);
+    return a;
+  }
+  function phoneRow(list) {
+    var ph = el("div", "phones");
+    list.forEach(function (p) {
+      var a = el("a", "num", "☎ " + p);
+      a.href = "tel:" + p.replace(/[^\d+]/g, "");
+      ph.appendChild(a);
+    });
+    return ph;
+  }
+  function noticeCard(n) {
+    var card = el("div", "notice");
+    card.appendChild(el("h3", null, "Avisos e horários"));
+    if (n.phones.length) card.appendChild(phoneRow(n.phones));
+    if (n.text) card.appendChild(el("p", null, n.text.replace(/^["“”\s]+|["“”\s]+$/g, "")));
+    if (n.extra) card.appendChild(el("p", null, n.extra));
+    n.notes.forEach(function (t) { card.appendChild(el("p", null, t)); });
+    if (n.slots.length) {
+      var sl = el("div", "slots");
+      n.slots.forEach(function (t) { sl.appendChild(el("span", "num", t)); });
+      card.appendChild(sl);
+    }
+    return card;
+  }
+  function imlCard(it) {
+    var c = el("div", "iml");
+    if (state.changed[it.id] > Date.now()) c.style.borderColor = "var(--accent)";
+    c.appendChild(el("div", "name", it.nome));
+    if (it.origem) c.appendChild(el("div", "place-of", "IML · " + it.origem));
+    var meta = el("div", "meta");
+    if (it.situacao) {
+      meta.appendChild(el("span", "chip " + (fold(it.situacao).indexOf("LIBERADO") !== -1 ? "ok" : "cem"), it.situacao));
+    } else {
+      meta.appendChild(el("span", "chip warn", "Aguardando"));
+    }
+    if (it.urna) meta.appendChild(el("span", "chip", "Urna " + it.urna));
+    if (it.ornamentacao) meta.appendChild(el("span", "chip", it.ornamentacao));
+    c.appendChild(meta);
+    return c;
   }
 
   /* ---------- navegação ---------- */
   function route() {
     var tab = (location.hash || "").replace("#", "");
-    if (TABS.indexOf(tab) === -1) tab = "salas";
-    TABS.forEach(function (t) { $("v-" + t).classList.toggle("on", t === tab); });
+    var view = tab === "agenda" ? "agenda" : (!tab || tab === "inicio" ? "inicio" : "local");
+    state.place = view === "local" ? tab : "";
+    ["inicio", "local", "agenda"].forEach(function (t) { $("v-" + t).classList.toggle("on", t === view); });
     Array.prototype.forEach.call(document.querySelectorAll("nav a"), function (a) {
-      if (a.getAttribute("data-tab") === tab) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
+      var on = a.getAttribute("data-tab") === (view === "agenda" ? "agenda" : "inicio");
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    if (state.model) render();
     $("main").scrollTop = 0;
   }
   window.addEventListener("hashchange", route);
