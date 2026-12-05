@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista de Salas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: app de uma tela. Cabeçalho fixo com estado da sincronização, conteúdo rolável, barra de abas embaixo. */
+:root {
+  --bg: #eef1f3;
+  --surface: #ffffff;
+  --surface-2: #e3e8ec;
+  --ink: #17232d;
+  --ink-2: #51616e;
+  --line: #d3dae0;
+  --accent: #1f5f7a;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebf2;
+  --ok: #2c7a4b;
+  --ok-soft: #dff0e5;
+  --warn: #9a5b00;
+  --warn-soft: #fbecd0;
+  --crit: #a3322c;
+  --crit-soft: #f8e0de;
+  --mute-soft: #e6e9ec;
+  --shadow: 0 1px 2px rgba(23, 35, 45, .08), 0 6px 18px rgba(23, 35, 45, .06);
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171d;
+    --surface: #18232b;
+    --surface-2: #223039;
+    --ink: #e8eef2;
+    --ink-2: #9aabb7;
+    --line: #2c3b46;
+    --accent: #6fb6d3;
+    --accent-ink: #08212c;
+    --accent-soft: #1c3a48;
+    --ok: #6cc18d;
+    --ok-soft: #173426;
+    --warn: #e7b25a;
+    --warn-soft: #3a2c10;
+    --crit: #ee8f88;
+    --crit-soft: #3f1d1b;
+    --mute-soft: #222e37;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171d;
+  --surface: #18232b;
+  --surface-2: #223039;
+  --ink: #e8eef2;
+  --ink-2: #9aabb7;
+  --line: #2c3b46;
+  --accent: #6fb6d3;
+  --accent-ink: #08212c;
+  --accent-soft: #1c3a48;
+  --ok: #6cc18d;
+  --ok-soft: #173426;
+  --warn: #e7b25a;
+  --warn-soft: #3a2c10;
+  --crit: #ee8f88;
+  --crit-soft: #3f1d1b;
+  --mute-soft: #222e37;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.app {
+  height: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cabeçalho */
+.top {
+  flex: none;
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.top-row { display: flex; align-items: center; gap: 12px; }
+.brand { flex: 1; min-width: 0; }
+.brand h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-stretch: 80%;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.sync { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); flex: none; }
+.dot.live { background: var(--ok); animation: pulse 2.4s ease-in-out infinite; }
+.dot.warn { background: var(--warn); }
+.dot.off { background: var(--crit); }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 4px var(--ok-soft); } }
+.icon-btn {
+  flex: none;
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid; place-items: center;
+}
+.icon-btn svg { width: 20px; height: 20px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn.spin svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px;
+  height: 42px;
+}
+.search svg { width: 18px; height: 18px; stroke: var(--ink-2); fill: none; stroke-width: 2; stroke-linecap: round; flex: none; }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; height: 100%; font-size: 16px; }
+.search input::placeholder { color: var(--ink-2); }
+.search button { border: 0; background: transparent; color: var(--ink-2); padding: 6px; font-size: 13px; }
+
+/* Conteúdo */
+main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.view { display: none; flex-direction: column; gap: 14px; }
+.view.on { display: flex; }
+
+.banner {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--warn-soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+  font-size: 14px;
+}
+.banner.crit { background: var(--crit-soft); }
+.banner strong { font-weight: 600; }
+.banner .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+/* Resumo */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.stat .k { font-size: 11.5px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.stat .v { font-family: var(--display); font-stretch: 85%; font-weight: 700; font-size: 24px; line-height: 1.15; margin-top: 2px; }
+.stat .v small { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.stat .s { font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+
+.sec-title {
+  font-family: var(--display);
+  font-stretch: 85%;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin: 4px 2px -4px;
+}
+.sec-title span { font-family: var(--body); font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 12.5px; }
+
+.list { display: flex; flex-direction: column; gap: 8px; }
+
+/* Cartão de serviço */
+.card {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.card.changed { border-color: var(--accent); }
+.card.changed::after {
+  content: "alterado";
+  position: absolute; top: -8px; right: 10px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  padding: 1px 7px; border-radius: 99px;
+}
+.card.past { opacity: .62; box-shadow: none; }
+.badge-room {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid; place-items: center;
+  font-family: var(--display); font-stretch: 80%; font-weight: 800; font-size: 22px;
+  line-height: 1;
+}
+.badge-room.none { background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-stretch: 100%; font-weight: 700; text-align: center; letter-spacing: .03em; }
+.card .body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.card .name { font-weight: 600; font-size: 15.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip {
+  font-size: 12px; font-weight: 500;
+  padding: 2px 8px; border-radius: 99px;
+  background: var(--mute-soft); color: var(--ink);
+  white-space: nowrap;
+}
+.chip.cem { background: var(--accent-soft); font-weight: 600; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.chip.warn { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.chip.crit { background: var(--crit-soft); color: var(--crit); font-weight: 600; }
+.card .time { text-align: right; }
+.card .time .t { font-family: var(--display); font-stretch: 85%; font-weight: 700; font-size: 21px; line-height: 1.1; }
+.card .time .l { font-size: 11px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.card .time .r { font-size: 12px; margin-top: 2px; font-weight: 600; }
+.r.soon { color: var(--warn); }
+.r.late { color: var(--ink-2); }
+
+/* Salas livres */
+.free { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.free div {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 8px 0 6px;
+  text-align: center;
+  background: transparent;
+}
+.free b { display: block; font-family: var(--display); font-stretch: 80%; font-weight: 700; font-size: 20px; line-height: 1; }
+.free i { font-style: normal; font-size: 10.5px; color: var(--ok); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Filtros */
+.filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.filters::-webkit-scrollbar { display: none; }
+.filters button {
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 99px;
+  padding: 7px 13px;
+  font-size: 13.5px; font-weight: 500;
+  white-space: nowrap;
+}
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Cemitérios */
+.notice {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.notice h3 { margin: 0; font-family: var(--display); font-stretch: 85%; font-weight: 700; font-size: 18px; letter-spacing: .02em; text-transform: uppercase; }
+.notice p { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.notice .phones { display: flex; flex-wrap: wrap; gap: 6px; }
+.notice .phones a {
+  text-decoration: none; color: var(--accent); font-weight: 600; font-size: 14px;
+  background: var(--accent-soft); padding: 4px 10px; border-radius: 99px;
+}
+.slots { display: flex; flex-wrap: wrap; gap: 5px; }
+.slots span { font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--mute-soft); }
+
+/* IML */
+.iml {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.iml .name { font-weight: 600; overflow-wrap: anywhere; }
+.iml .place { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+
+.empty { text-align: center; color: var(--ink-2); padding: 28px 12px; font-size: 14px; border: 1px dashed var(--line); border-radius: 12px; }
+.skel { height: 72px; border-radius: 14px; background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: sh 1.4s linear infinite; border: 1px solid var(--line); }
+@keyframes sh { to { background-position: -200% 0; } }
+
+/* Abas */
+nav {
+  flex: none;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+nav a {
+  text-decoration: none; color: var(--ink-2);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 2px; border-radius: 10px;
+  font-size: 11.5px; font-weight: 600;
+  position: relative;
+}
+nav a svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+nav a .count {
+  position: absolute; top: 2px; left: calc(50% + 8px);
+  min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 99px; background: var(--ink); color: var(--bg);
+  font-size: 10.5px; line-height: 17px; text-align: center;
+}
+nav a .count:empty { display: none; }
+
+/* Detalhe */
+.scrim {
+  position: fixed; inset: 0; background: rgba(8, 14, 18, .5);
+  display: none; align-items: flex-end; justify-content: center; z-index: 20;
+}
+.scrim.on { display: flex; }
+.sheet {
+  width: 100%; max-width: 720px; max-height: 88%;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px;
+  animation: up .22s ease-out;
+}
+@keyframes up { from { transform: translateY(24px); } }
+.grab { width: 40px; height: 4px; border-radius: 99px; background: var(--line); align-self: center; }
+.sheet h2 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
+.sheet .where { font-size: 13px; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.times div { background: var(--bg); border-radius: 12px; padding: 10px; text-align: center; }
+.times .l { font-size: 11px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.times .t { font-family: var(--display); font-stretch: 85%; font-weight: 700; font-size: 22px; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0; }
+dl dt, dl dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+dl dt { color: var(--ink-2); padding-right: 18px; }
+dl dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: var(--bg);
+  padding: 9px 16px; border-radius: 99px; font-size: 13.5px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 30;
+  max-width: calc(100% - 32px); text-align: center;
+}
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Lista de Salas</h1>
+        <div class="sync"><span class="dot" id="dot"></span><span id="syncText">Conectando à planilha…</span></div>
+      </div>
+      <button class="icon-btn" id="refresh" type="button" aria-label="Atualizar agora" title="Atualizar agora">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+      </button>
+    </div>
+    <label class="search" for="q">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar nome, cemitério, convênio…" autocomplete="off" enterkeyhint="search">
+      <button type="button" id="qClear" hidden>Limpar</button>
+    </label>
+  </header>
+
+  <main id="main">
+    <div id="alerts"></div>
+
+    <section class="view" id="v-salas" aria-label="Salas">
+      <div class="stats" id="stats"></div>
+      <div class="sec-title">Salas ocupadas <span id="occCount"></span></div>
+      <div class="list" id="rooms">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+      </div>
+      <div class="sec-title">Salas livres <span id="freeCount"></span></div>
+      <div class="free" id="free"></div>
+    </section>
+
+    <section class="view" id="v-agenda" aria-label="Agenda">
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por cemitério"></div>
+      <div id="agenda" class="list"><div class="skel"></div><div class="skel"></div></div>
+    </section>
+
+    <section class="view" id="v-cemiterios" aria-label="Cemitérios">
+      <div id="cems" class="list"><div class="skel"></div></div>
+    </section>
+
+    <section class="view" id="v-iml" aria-label="IML">
+      <div id="iml" class="list"><div class="skel"></div></div>
+    </section>
+  </main>
+
+  <nav aria-label="Seções">
+    <a href="#salas" data-tab="salas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M2 21h20M16 9h3a1 1 0 0 1 1 1v11"/><circle cx="12" cy="12" r=".6"/></svg>
+      Salas<span class="count" id="c-salas"></span>
+    </a>
+    <a href="#agenda" data-tab="agenda">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Agenda<span class="count" id="c-agenda"></span>
+    </a>
+    <a href="#cemiterios" data-tab="cemiterios">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      Cemitérios
+    </a>
+    <a href="#iml" data-tab="iml">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l4 4v12H4V4z" transform="translate(0 0)"/><path d="M8 12h8M8 16h5"/></svg>
+      IML<span class="count" id="c-iml"></span>
+    </a>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="dName">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SHEET_ID = "1n50m9fZeUzh4VHOxgLIXBvABJlMoWLZyW7lHnm3q1Bw";
+  var SHEET_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/edit";
+  var SERVER = "Google Sheets";
+  var TOOL = "get_values";
+  var INPUT = { spreadsheetId: SHEET_ID, range: "A1:O300" };
+  var POLL_MS = 30000;
+  var TABS = ["salas", "agenda", "cemiterios", "iml"];
+
+  var state = {
+    model: null,       // dados interpretados da planilha
+    updatedAt: null,   // quando os dados exibidos foram lidos
+    status: "connecting",
+    error: null,
+    query: "",
+    cemFilter: "",
+    changed: {},       // id -> expira em (ms)
+    prevSig: null
+  };
+  var mcp = null;
+  var unsubscribe = null;
+
+  /* ---------- utilidades ---------- */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function cell(row, i) { return row && row[i] != null ? String(row[i]).replace(/\s+/g, " ").trim() : ""; }
+  function fold(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase(); }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function isBlank(v) { return !v || v === "*" || v === "-"; }
+
+  function parseTime(s) {
+    var m = /(\d{1,2})\s*[:;.hH]\s*(\d{2})/.exec(s || "");
+    if (!m) return null;
+    var h = +m[1], mi = +m[2];
+    if (h > 23 || mi > 59) return null;
+    return { h: h, m: mi, text: pad(h) + ":" + pad(mi) };
+  }
+  function showTime(s) { var t = parseTime(s); return t ? t.text : (isBlank(s) ? "—" : s); }
+
+  function parseDate(s, now) {
+    var m = /(\d{1,2})\s*\/\s*(\d{1,2})/.exec(s || "");
+    if (!m) return null;
+    var d = +m[1], mo = +m[2];
+    if (d < 1 || d > 31 || mo < 1 || mo > 12) return null;
+    var y = now.getFullYear();
+    var dt = new Date(y, mo - 1, d);
+    var half = 183 * 864e5;
+    if (dt - now > half) dt = new Date(y - 1, mo - 1, d);
+    else if (now - dt > half) dt = new Date(y + 1, mo - 1, d);
+    return dt;
+  }
+  function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function dayLabel(dt, now) {
+    var wd = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][dt.getDay()];
+    var base = pad(dt.getDate()) + "/" + pad(dt.getMonth() + 1);
+    var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - t0) / 864e5);
+    if (diff === 0) return "Hoje · " + base;
+    if (diff === 1) return "Amanhã · " + base;
+    if (diff === -1) return "Ontem · " + base;
+    return wd.charAt(0).toUpperCase() + wd.slice(1) + " · " + base;
+  }
+
+  /* ---------- leitura da planilha ---------- */
+  function findValues(p, depth) {
+    if (p == null || depth > 4) return null;
+    if (typeof p === "string") {
+      try { return findValues(JSON.parse(p), depth + 1); } catch (e) { return null; }
+    }
+    if (Array.isArray(p)) {
+      if (p.length === 0 || Array.isArray(p[0]) || p.some(Array.isArray)) return p;
+      return null;
+    }
+    if (typeof p === "object") {
+      if (Array.isArray(p.values)) return p.values;
+      var keys = Object.keys(p);
+      for (var i = 0; i < keys.length; i++) {
+        var r = findValues(p[keys[i]], depth + 1);
+        if (r) return r;
+      }
+      if (typeof p.range === "string") return [];
+    }
+    return null;
+  }
+
+  function noticeTitle(text) {
+    var t = text.replace(/^["“”\s]+/, "");
+    var m = /^([A-Za-zÀ-ÿ.\s]{2,30}?)\s*(?:-|–|\*|:|$)/.exec(t);
+    return m ? m[1].trim().toUpperCase() : "AVISO";
+  }
+  function extractSlots(text) {
+    var out = [], re = /(\d{1,2})\s*[:hH]\s*(\d{2})?\s*[hH]?/g, m;
+    while ((m = re.exec(text))) {
+      var h = +m[1], mi = m[2] ? +m[2] : 0;
+      if (h <= 23 && mi <= 59 && (m[2] || /h/i.test(m[0]))) out.push(pad(h) + ":" + pad(mi));
+    }
+    return out.filter(function (v, i) { return out.indexOf(v) === i; });
+  }
+  function phones(text) {
+    var out = [], re = /(?:\(?\d{2}\)?\s*)?\d{4,5}[-\s]?\d{4}/g, m;
+    while ((m = re.exec(text))) out.push(m[0].trim());
+    return out;
+  }
+
+  function buildModel(values) {
+    var now = new Date();
+    var model = { rooms: [], services: [], notices: [], iml: null, general: [] };
+    var headerIdx = -1, i;
+    for (i = 0; i < Math.min(values.length, 12); i++) {
+      if ((values[i] || []).some(function (c) { return fold(c || "") === "FALECIDO"; })) { headerIdx = i; break; }
+    }
+    var section = null;   // aviso de cemitério em vigor
+    var inIml = false;
+
+    function service(row, rowNo, sala) {
+      var sepT = parseTime(cell(row, 8)), saiT = parseTime(cell(row, 7));
+      var date = parseDate(cell(row, 9), now);
+      var ref = saiT || sepT, when = null;
+      if (date && ref) when = new Date(date.getFullYear(), date.getMonth(), date.getDate(), ref.h, ref.m);
+      var s = {
+        id: (sala ? "S" + sala : "R") + "|" + fold(cell(row, 1)),
+        sala: sala,
+        nome: cell(row, 1),
+        convenio: cell(row, 5), cemiterio: cell(row, 6),
+        saida: cell(row, 7), sep: cell(row, 8), data: cell(row, 9),
+        religiao: cell(row, 10), local: cell(row, 11), urna: cell(row, 12),
+        idade: cell(row, 13), inicio: cell(row, 14),
+        date: date, when: when, sortT: ref ? ref.h * 60 + ref.m : 9999,
+        section: section ? section.title : "",
+        linha: rowNo
+      };
+      s.sig = [s.sala, s.nome, s.convenio, s.cemiterio, s.saida, s.sep, s.data, s.religiao, s.local, s.urna, s.idade, s.inicio].join("|");
+      return s;
+    }
+
+    for (i = headerIdx + 1; i < values.length; i++) {
+      var row = values[i] || [];
+      var a = cell(row, 0), b = cell(row, 1);
+      if (!row.some(function (c) { return String(c == null ? "" : c).trim(); })) continue;
+
+      if (/^IML\b/i.test(a)) {
+        inIml = true;
+        model.iml = { title: "IML", phones: phones(a), cols: [cell(row, 3), cell(row, 4), cell(row, 5)], items: [], extras: [] };
+        continue;
+      }
+      if (inIml) {
+        if (a) {
+          var parts = a.split(/\s+-+\s*|\s*-+\s+/).filter(function (x) { return x.trim(); });
+          model.iml.items.push({
+            id: "I|" + fold(a), raw: a,
+            nome: parts[0].trim(), origem: parts.slice(1).join(" – ").replace(/[-\s]+$/, "").trim(),
+            situacao: cell(row, 3), urna: cell(row, 4), ornamentacao: cell(row, 5),
+            sig: [a, cell(row, 3), cell(row, 4), cell(row, 5)].join("|")
+          });
+        }
+        var g = cell(row, 6);
+        if (g) model.iml.extras.push(g);
+        continue;
+      }
+
+      if (/^\d{1,2}$/.test(a)) {
+        var room = { num: +a, service: null };
+        if (b) { room.service = service(row, i + 1, +a); model.services.push(room.service); }
+        model.rooms.push(room);
+        continue;
+      }
+
+      var hasSchedule = cell(row, 6) && (cell(row, 7) || cell(row, 8) || cell(row, 9));
+      if (b && hasSchedule) { model.services.push(service(row, i + 1, null)); continue; }
+
+      if (b || a) {
+        var extra = cell(row, 5);
+        if (a || !section) {
+          section = { title: noticeTitle(b || a), phones: phones(a), text: b, extra: extra, slots: extra ? extractSlots(extra) : [], notes: [] };
+          if (!a && !b) continue;
+          model.notices.push(section);
+        } else {
+          section.notes.push(b);
+        }
+      }
+    }
+    model.rooms.sort(function (x, y) { return x.num - y.num; });
+    return model;
+  }
+
+  function signature(model) {
+    var map = {};
+    model.services.forEach(function (s) { map[s.id] = s.sig; });
+    if (model.iml) model.iml.items.forEach(function (s) { map[s.id] = s.sig; });
+    return map;
+  }
+
+  function applyValues(values, storedAt) {
+    var model = buildModel(values);
+    var sig = signature(model);
+    if (state.prevSig) {
+      var n = 0, until = Date.now() + 90000;
+      Object.keys(sig).forEach(function (k) {
+        if (state.prevSig[k] !== sig[k]) { state.changed[k] = until; n++; }
+      });
+      Object.keys(state.prevSig).forEach(function (k) { if (!(k in sig)) n++; });
+      if (n) toast(n === 1 ? "Planilha atualizada: 1 alteração" : "Planilha atualizada: " + n + " alterações");
+    }
+    state.prevSig = sig;
+    state.model = model;
+    state.updatedAt = storedAt || Date.now();
+    state.status = "live";
+    state.error = null;
+    render();
+  }
+
+  /* ---------- situação de um serviço ---------- */
+  function relative(s, now) {
+    if (!s.when) return null;
+    var min = Math.round((s.when - now) / 60000);
+    if (!sameDay(s.when, now)) return min < 0 ? { cls: "late", text: "", past: true } : null;
+    if (min > 90) return null;
+    if (min > 1) return { cls: "soon", text: "em " + (min >= 60 ? "1 h " + pad(min - 60) : min + " min") };
+    if (min >= -1) return { cls: "soon", text: "agora" };
+    var ago = -min;
+    return { cls: "late", past: true, text: "há " + (ago >= 60 ? Math.floor(ago / 60) + " h " + pad(ago % 60) : ago + " min") };
+  }
+
+  function matches(s, q) {
+    if (!q) return true;
+    var hay = fold([s.nome, s.cemiterio, s.convenio, s.religiao, s.urna, s.sala ? "SALA " + s.sala : "", s.raw || "", s.situacao || ""].join(" "));
+    return hay.indexOf(q) !== -1;
+  }
+
+  /* ---------- componentes ---------- */
+  function serviceCard(s, now) {
+    var c = el("button", "card");
+    c.type = "button";
+    var rel = relative(s, now);
+    if (rel && rel.past) c.classList.add("past");
+    if (state.changed[s.id] > Date.now()) c.classList.add("changed");
+
+    var badge = el("div", "badge-room" + (s.sala ? "" : " none"), s.sala ? String(s.sala) : "SEM SALA");
+    badge.classList.add("num");
+    badge.setAttribute("aria-label", s.sala ? "Sala " + s.sala : "Sem sala");
+    c.appendChild(badge);
+
+    var body = el("div", "body");
+    body.appendChild(el("div", "name", s.nome));
+    var meta = el("div", "meta");
+    if (!isBlank(s.cemiterio)) meta.appendChild(el("span", "chip cem", s.cemiterio));
+    if (!isBlank(s.convenio)) meta.appendChild(el("span", "chip", s.convenio));
+    if (!isBlank(s.urna)) meta.appendChild(el("span", "chip", "Urna " + s.urna));
+    if (!isBlank(s.religiao)) meta.appendChild(el("span", "chip", s.religiao));
+    body.appendChild(meta);
+    c.appendChild(body);
+
+    var time = el("div", "time");
+    time.appendChild(el("div", "l", "Saída"));
+    var t = el("div", "t num", showTime(s.saida));
+    time.appendChild(t);
+    if (rel && rel.text) time.appendChild(el("div", "r " + rel.cls, rel.text));
+    c.appendChild(time);
+
+    c.addEventListener("click", function () { openDetail(s); });
+    return c;
+  }
+
+  function openDetail(s) {
+    var sheet = $("sheet");
+    clear(sheet);
+    sheet.appendChild(el("div", "grab"));
+    var where = s.sala ? "Sala " + s.sala : (s.section ? "Sem sala · " + s.section : "Sem sala");
+    sheet.appendChild(el("div", "where", where));
+    var h = el("h2", null, s.nome); h.id = "dName";
+    sheet.appendChild(h);
+
+    var times = el("div", "times");
+    [["Início", s.inicio], ["Saída", s.saida], ["Sepultamento", s.sep]].forEach(function (p) {
+      var d = el("div");
+      d.appendChild(el("div", "l", p[0]));
+      d.appendChild(el("div", "t num", showTime(p[1])));
+      times.appendChild(d);
+    });
+    sheet.appendChild(times);
+
+    var dl = el("dl");
+    [["Data", s.date ? dayLabel(s.date, new Date()) : s.data], ["Cemitério", s.cemiterio], ["Convênio", s.convenio],
+     ["Religião", s.religiao], ["Local", s.local], ["Urna", s.urna], ["Idade", isBlank(s.idade) ? "" : s.idade + (/^\d+$/.test(s.idade) ? " anos" : "")],
+     ["Linha na planilha", String(s.linha)]].forEach(function (p) {
+      if (isBlank(p[1])) return;
+      dl.appendChild(el("dt", null, p[0]));
+      dl.appendChild(el("dd", "num", p[1]));
+    });
+    sheet.appendChild(dl);
+
+    var row = el("div", "banner"); row.style.background = "transparent"; row.style.border = "0"; row.style.padding = "0";
+    var actions = el("div", "row");
+    var open = el("a", "btn primary", "Abrir na planilha");
+    open.href = SHEET_URL + "#gid=0&range=A" + s.linha; open.target = "_blank"; open.rel = "noopener";
+    var close = el("button", "btn", "Fechar"); close.type = "button";
+    close.addEventListener("click", closeDetail);
+    actions.appendChild(open); actions.appendChild(close);
+    row.appendChild(actions);
+    sheet.appendChild(row);
+
+    $("scrim").classList.add("on");
+    close.focus();
+  }
+  function closeDetail() { $("scrim").classList.remove("on"); }
+
+  /* ---------- telas ---------- */
+  function renderSync() {
+    var dot = $("dot"), txt = $("syncText");
+    dot.className = "dot";
+    if (state.status === "live") {
+      dot.classList.add("live");
+      var d = new Date(state.updatedAt);
+      txt.textContent = "Ao vivo · atualizado às " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    } else if (state.status === "stale") {
+      dot.classList.add("warn");
+      var d2 = new Date(state.updatedAt);
+      txt.textContent = "Sem conexão · dados das " + pad(d2.getHours()) + ":" + pad(d2.getMinutes());
+    } else if (state.status === "error") {
+      dot.classList.add("off");
+      txt.textContent = "Sem acesso à planilha";
+    } else {
+      txt.textContent = "Conectando à planilha…";
+    }
+  }
+
+  function renderAlerts() {
+    var box = $("alerts");
+    clear(box);
+    var e = state.error;
+    if (!e) return;
+    var b = el("div", "banner" + (state.model ? "" : " crit"));
+    var title = el("strong", null, e.title);
+    b.appendChild(title);
+    b.appendChild(el("div", null, e.text));
+    var row = el("div", "row");
+    if (e.action) {
+      var btn = el("button", "btn primary", e.action.label); btn.type = "button";
+      btn.addEventListener("click", e.action.run);
+      row.appendChild(btn);
+    }
+    var link = el("a", "btn", "Abrir a planilha no Google");
+    link.href = SHEET_URL; link.target = "_blank"; link.rel = "noopener";
+    row.appendChild(link);
+    b.appendChild(row);
+    box.appendChild(b);
+  }
+
+  function render() {
+    renderSync();
+    renderAlerts();
+    var m = state.model;
+    if (!m) {
+      if (state.status === "error") {
+        ["rooms", "agenda", "cems", "iml"].forEach(function (id) { clear($(id)); });
+        clear($("free")); clear($("stats"));
+      }
+      return;
+    }
+    var now = new Date();
+    var q = fold(state.query.trim());
+
+    /* Salas */
+    var occupied = m.rooms.filter(function (r) { return r.service; });
+    var free = m.rooms.filter(function (r) { return !r.service; });
+    var todays = m.services.filter(function (s) { return s.date && sameDay(s.date, now); });
+    var uniqueToday = {};
+    todays.forEach(function (s) { uniqueToday[fold(s.nome).replace(/\s*\(.*$/, "").trim()] = 1; });
+    var upcoming = m.services.filter(function (s) { return s.when && s.when >= now - 60000; })
+      .sort(function (x, y) { return x.when - y.when; })[0];
+
+    var stats = $("stats"); clear(stats);
+    function stat(k, v, small, sub) {
+      var d = el("div", "stat");
+      d.appendChild(el("div", "k", k));
+      var vv = el("div", "v num", v);
+      if (small) vv.appendChild(el("small", null, small));
+      d.appendChild(vv);
+      if (sub) d.appendChild(el("div", "s", sub));
+      stats.appendChild(d);
+    }
+    stat("Ocupadas", String(occupied.length), " / " + m.rooms.length, free.length + (free.length === 1 ? " livre" : " livres"));
+    stat("Hoje", String(Object.keys(uniqueToday).length), "", "sepultamentos");
+    if (upcoming) stat("Próxima saída", showTime(upcoming.saida || upcoming.sep), "", (upcoming.sala ? "Sala " + upcoming.sala : "Sem sala") + (sameDay(upcoming.when, now) ? "" : " · " + upcoming.data));
+    else stat("Próxima saída", "—", "", "nenhuma prevista");
+
+    var rooms = $("rooms"); clear(rooms);
+    var occShown = occupied.filter(function (r) { return matches(r.service, q); });
+    occShown.forEach(function (r) { rooms.appendChild(serviceCard(r.service, now)); });
+    if (!occShown.length) rooms.appendChild(el("div", "empty", q ? "Nenhuma sala ocupada corresponde à busca." : "Nenhuma sala ocupada no momento."));
+    $("occCount").textContent = occupied.length + " de " + m.rooms.length;
+
+    var freeBox = $("free"); clear(freeBox);
+    free.forEach(function (r) {
+      var d = el("div");
+      d.appendChild(el("b", "num", String(r.num)));
+      d.appendChild(el("i", null, "livre"));
+      d.setAttribute("aria-label", "Sala " + r.num + " livre");
+      freeBox.appendChild(d);
+    });
+    $("freeCount").textContent = String(free.length);
+
+    /* Agenda */
+    var cems = [];
+    m.services.forEach(function (s) { var c = fold(s.cemiterio); if (!isBlank(c) && cems.indexOf(c) === -1) cems.push(c); });
+    cems.sort();
+    if (state.cemFilter && cems.indexOf(state.cemFilter) === -1) state.cemFilter = "";
+    var fbox = $("filters"); clear(fbox);
+    [""].concat(cems).forEach(function (c) {
+      var b = el("button", null, c || "Todos"); b.type = "button";
+      b.setAttribute("aria-pressed", String(state.cemFilter === c));
+      b.addEventListener("click", function () { state.cemFilter = c; render(); });
+      fbox.appendChild(b);
+    });
+
+    var list = m.services.filter(function (s) {
+      return matches(s, q) && (!state.cemFilter || fold(s.cemiterio) === state.cemFilter);
+    }).sort(function (x, y) {
+      var dx = x.date ? x.date.getTime() : Infinity, dy = y.date ? y.date.getTime() : Infinity;
+      return dx - dy || x.sortT - y.sortT || (x.sala || 99) - (y.sala || 99);
+    });
+    var agenda = $("agenda"); clear(agenda);
+    var lastKey = null;
+    list.forEach(function (s) {
+      var key = s.date ? s.date.getTime() : "x";
+      if (key !== lastKey) {
+        lastKey = key;
+        var n = list.filter(function (o) { return (o.date ? o.date.getTime() : "x") === key; }).length;
+        var t = el("div", "sec-title", s.date ? dayLabel(s.date, now) : "Sem data");
+        t.appendChild(el("span", null, n + (n === 1 ? " registro" : " registros")));
+        agenda.appendChild(t);
+      }
+      agenda.appendChild(serviceCard(s, now));
+    });
+    if (!list.length) agenda.appendChild(el("div", "empty", "Nenhum serviço encontrado com esses filtros."));
+
+    /* Cemitérios */
+    var cbox = $("cems"); clear(cbox);
+    m.notices.forEach(function (n) {
+      var card = el("div", "notice");
+      card.appendChild(el("h3", null, n.title));
+      if (n.phones.length) {
+        var ph = el("div", "phones");
+        n.phones.forEach(function (p) {
+          var a = el("a", "num", "☎ " + p);
+          a.href = "tel:" + p.replace(/[^\d+]/g, "");
+          ph.appendChild(a);
+        });
+        card.appendChild(ph);
+      }
+      if (n.text) card.appendChild(el("p", null, n.text.replace(/^["“”\s]+|["“”\s]+$/g, "")));
+      if (n.extra) card.appendChild(el("p", null, n.extra));
+      n.notes.forEach(function (t) { card.appendChild(el("p", null, t)); });
+      if (n.slots.length) {
+        var sl = el("div", "slots");
+        n.slots.forEach(function (t) { sl.appendChild(el("span", "num", t)); });
+        card.appendChild(sl);
+      }
+      cbox.appendChild(card);
+      var own = m.services.filter(function (s) { return !s.sala && s.section === n.title && matches(s, q); })
+        .sort(function (x, y) { return (x.date ? x.date.getTime() : Infinity) - (y.date ? y.date.getTime() : Infinity) || x.sortT - y.sortT; });
+      own.forEach(function (s) { cbox.appendChild(serviceCard(s, now)); });
+    });
+    if (!m.notices.length) cbox.appendChild(el("div", "empty", "Nenhum aviso de cemitério na planilha."));
+
+    /* IML */
+    var ibox = $("iml"); clear(ibox);
+    if (m.iml) {
+      if (m.iml.phones.length) {
+        var head = el("div", "notice");
+        head.appendChild(el("h3", null, "IML"));
+        var ph2 = el("div", "phones");
+        m.iml.phones.forEach(function (p) {
+          var a = el("a", "num", "☎ " + p); a.href = "tel:" + p.replace(/[^\d+]/g, ""); ph2.appendChild(a);
+        });
+        head.appendChild(ph2);
+        ibox.appendChild(head);
+      }
+      var items = m.iml.items.filter(function (it) { return matches(it, q); });
+      items.forEach(function (it) {
+        var c = el("div", "iml");
+        if (state.changed[it.id] > Date.now()) c.style.borderColor = "var(--accent)";
+        c.appendChild(el("div", "name", it.nome));
+        if (it.origem) c.appendChild(el("div", "place", it.origem));
+        var meta = el("div", "meta");
+        if (it.situacao) {
+          var f = fold(it.situacao);
+          meta.appendChild(el("span", "chip " + (f.indexOf("LIBERADO") !== -1 ? "ok" : "cem"), it.situacao));
+        } else {
+          meta.appendChild(el("span", "chip warn", "Aguardando"));
+        }
+        if (it.urna) meta.appendChild(el("span", "chip", "Urna " + it.urna));
+        if (it.ornamentacao) meta.appendChild(el("span", "chip", it.ornamentacao));
+        c.appendChild(meta);
+        ibox.appendChild(c);
+      });
+      if (!items.length) ibox.appendChild(el("div", "empty", q ? "Nenhum registro do IML corresponde à busca." : "Nenhum registro no IML."));
+      if (m.iml.extras.length) {
+        var tt = el("div", "sec-title", "Outras anotações");
+        tt.appendChild(el("span", null, "coluna G da planilha"));
+        ibox.appendChild(tt);
+        m.iml.extras.forEach(function (x) {
+          var c2 = el("div", "iml"); c2.appendChild(el("div", "name", x)); ibox.appendChild(c2);
+        });
+      }
+    } else {
+      ibox.appendChild(el("div", "empty", "A planilha não tem a seção IML."));
+    }
+
+    $("c-salas").textContent = occupied.length ? String(occupied.length) : "";
+    $("c-agenda").textContent = m.services.length ? String(m.services.length) : "";
+    $("c-iml").textContent = m.iml && m.iml.items.length ? String(m.iml.items.length) : "";
+  }
+
+  /* ---------- navegação ---------- */
+  function route() {
+    var tab = (location.hash || "").replace("#", "");
+    if (TABS.indexOf(tab) === -1) tab = "salas";
+    TABS.forEach(function (t) { $("v-" + t).classList.toggle("on", t === tab); });
+    Array.prototype.forEach.call(document.querySelectorAll("nav a"), function (a) {
+      if (a.getAttribute("data-tab") === tab) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    $("main").scrollTop = 0;
+  }
+  window.addEventListener("hashchange", route);
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("on"); }, 3500);
+  }
+
+  /* ---------- conexão ---------- */
+  function setError(err) {
+    var code = err && err.code ? err.code : "upstream_error";
+    var e;
+    var authz = false;
+    switch (code) {
+      case "needs_reauth":
+        authz = true;
+        e = { title: "Reconecte o Google Sheets", text: "O acesso ao Google expirou. Reconecte o Google Sheets em claude.ai → Configurações → Conectores e toque em Atualizar." };
+        break;
+      case "server_not_connected":
+      case "selection_required":
+      case "server_not_found":
+        authz = true;
+        e = { title: "Conector Google Sheets não encontrado", text: "Adicione o conector Google Sheets em claude.ai → Configurações → Conectores. O app lê a planilha com a sua própria conta Google." };
+        break;
+      case "not_in_manifest":
+      case "consent_required":
+      case "not_granted":
+        authz = true;
+        e = { title: "Leitura da planilha não autorizada", text: "Você não permitiu que este app leia o Google Sheets. Toque em Tentar de novo e escolha Permitir.", action: { label: "Tentar de novo", run: oneShot } };
+        break;
+      case "approval_required":
+        authz = true;
+        e = { title: "Precisa da sua aprovação", text: "Aprove a leitura da planilha para ver os dados.", action: { label: "Aprovar e carregar", run: oneShot } };
+        break;
+      case "blocked_by_policy":
+        authz = true;
+        e = { title: "Bloqueado pela organização", text: "A política da sua organização impede este app de usar o Google Sheets. Fale com o administrador." };
+        break;
+      case "tool_error":
+        e = { title: "O Google recusou a leitura", text: "Confira se a sua conta Google tem acesso à planilha Lista de Salas. Detalhe: " + (err.message || "sem detalhe").slice(0, 160), action: { label: "Tentar de novo", run: manualRefresh } };
+        break;
+      case "capability_disabled":
+      case "capability_removed":
+        authz = true;
+        e = { title: "Abra pelo Claude", text: "Esta visualização não consegue usar conectores. Abra o app em claude.ai ou no aplicativo Claude, com a sua conta." };
+        break;
+      default:
+        e = { title: "Falha temporária na atualização", text: "Não foi possível falar com o Google Sheets agora. O app tenta de novo sozinho em instantes.", action: { label: "Atualizar agora", run: manualRefresh } };
+    }
+    if (authz) { state.model = null; state.prevSig = null; }
+    state.error = e;
+    state.status = state.model ? "stale" : "error";
+    render();
+  }
+
+  function onResult(result) {
+    var values = findValues(result && result.payload !== undefined ? result.payload : result, 0);
+    if (!values && result && result.content) {
+      for (var i = 0; i < result.content.length && !values; i++) {
+        if (result.content[i].type === "text") values = findValues(result.content[i].text, 0);
+      }
+    }
+    if (!values) { setError({ code: "tool_error", message: "resposta em formato inesperado" }); return; }
+    applyValues(values, result && result.cache ? result.cache.storedAt : Date.now());
+  }
+
+  function startWatch() {
+    if (unsubscribe) { try { unsubscribe(); } catch (e) {} }
+    unsubscribe = mcp.watchTool(SERVER, TOOL, INPUT, function (ev) {
+      $("refresh").classList.remove("spin");
+      if (ev.type === "data") onResult(ev.result);
+      else setError(ev.error);
+    }, { refetchInterval: POLL_MS, cache: { staleTime: 15000, gcTime: 86400000 } });
+  }
+
+  function oneShot() {
+    if (!mcp) return;
+    $("refresh").classList.add("spin");
+    mcp.callTool(SERVER, TOOL, INPUT, { cache: { refresh: true, gcTime: 86400000 } }).then(function (r) {
+      $("refresh").classList.remove("spin");
+      onResult(r);
+      startWatch();
+    }, function (err) {
+      $("refresh").classList.remove("spin");
+      setError(err);
+    });
+  }
+
+  function manualRefresh() {
+    if (!mcp) { connect(); return; }
+    $("refresh").classList.add("spin");
+    setTimeout(function () { $("refresh").classList.remove("spin"); }, 6000);
+    mcp.invalidate(SERVER, TOOL, INPUT).then(null, function () { oneShot(); });
+  }
+
+  function connect() {
+    state.status = "connecting"; renderSync();
+    var c = window.claude;
+    if (!c || typeof c.use !== "function") { setError({ code: "capability_disabled" }); return; }
+    c.use("mcp").then(function (ns) {
+      if (!ns) { setError({ code: "capability_disabled" }); return; }
+      mcp = ns;
+      startWatch();
+    }, function () { setError({ code: "capability_disabled" }); });
+  }
+
+  /* ---------- eventos ---------- */
+  $("refresh").addEventListener("click", manualRefresh);
+  $("q").addEventListener("input", function () {
+    state.query = this.value;
+    $("qClear").hidden = !this.value;
+    render();
+  });
+  $("qClear").addEventListener("click", function () {
+    $("q").value = ""; state.query = ""; this.hidden = true; render(); $("q").focus();
+  });
+  $("scrim").addEventListener("click", function (e) { if (e.target === this) closeDetail(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDetail(); });
+
+  // Mantém "em 20 min", "há 5 min" e o destaque de alterações em dia entre as leituras.
+  setInterval(function () { if (state.model && !$("scrim").classList.contains("on")) render(); }, 30000);
+
+  route();
+  renderSync();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", connect);
+  else connect();
+})();
+</script>
+</body>
+</html>
