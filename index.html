@@ -567,7 +567,7 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
   var SERVER = "Google Sheets";
   var TOOL = "get_values";
   var INPUT = { spreadsheetId: SHEET_ID, range: "A1:O300" };
-  var POLL_MS = 30000;
+  var POLL_MS = 60000;
 
   var state = {
     model: null,       // dados interpretados da planilha
@@ -1306,7 +1306,7 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
       $("refresh").classList.remove("spin");
       if (ev.type === "data") onResult(ev.result);
       else setError(ev.error);
-    }, { refetchInterval: POLL_MS, cache: { staleTime: 15000, gcTime: 86400000 } });
+    }, { refetchInterval: POLL_MS, cache: { staleTime: 45000, gcTime: 86400000 } });
   }
 
   function oneShot() {
