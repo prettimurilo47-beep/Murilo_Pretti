@@ -282,6 +282,8 @@ main {
   background: transparent;
 }
 .free b { display: block; font-family: var(--display); font-stretch: 80%; font-weight: 700; font-size: 20px; line-height: 1; }
+.free.blocked div { opacity: .6; border-style: dashed; }
+.free.blocked i { color: var(--ink-2); }
 .free i { font-style: normal; font-size: 10.5px; color: var(--ok); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 
 /* Filtros */
@@ -730,7 +732,8 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
 
       if (/^\d{1,2}$/.test(a)) {
         var room = { num: +a, service: null };
-        if (b) { room.service = service(row, i + 1, +a); model.services.push(room.service); }
+        if (/^NAO\s+(UTILIZAR|USAR)\b/.test(fold(b).trim())) room.blocked = true;
+        else if (b) { room.service = service(row, i + 1, +a); model.services.push(room.service); }
         model.rooms.push(room);
         continue;
       }
@@ -936,7 +939,8 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
 
     /* Resumo geral */
     var occupied = m.rooms.filter(function (r) { return r.service; });
-    var free = m.rooms.filter(function (r) { return !r.service; });
+    var free = m.rooms.filter(function (r) { return !r.service && !r.blocked; });
+    var blocked = m.rooms.filter(function (r) { return r.blocked; });
     var uniqueToday = {};
     m.services.forEach(function (s) {
       if (s.date && sameDay(s.date, now)) uniqueToday[fold(s.nome).replace(/\s*\(.*$/, "").trim()] = 1;
@@ -1010,6 +1014,20 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
           freeBox.appendChild(d);
         });
         local.appendChild(freeBox);
+        if (blocked.length) {
+          var t3 = el("div", "sec-title", "Não utilizar");
+          t3.appendChild(el("span", null, String(blocked.length)));
+          local.appendChild(t3);
+          var blkBox = el("div", "free blocked");
+          blocked.forEach(function (r) {
+            var d = el("div");
+            d.appendChild(el("b", "num", String(r.num)));
+            d.appendChild(el("i", null, "fechada"));
+            d.setAttribute("aria-label", "Sala " + r.num + " não utilizar");
+            blkBox.appendChild(d);
+          });
+          local.appendChild(blkBox);
+        }
       } else if (place.kind === "iml") {
         if (m.iml.phones.length) local.appendChild(phoneRow(m.iml.phones));
         var items = m.iml.items.filter(function (it) { return matches(it, q); });
@@ -1090,7 +1108,9 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
     if (m.rooms.length) {
       var occ = m.rooms.filter(function (r) { return r.service; });
       var nx = nextOf(occ.map(function (r) { return r.service; }), now);
-      var chips = [{ cls: "ok", text: (m.rooms.length - occ.length) + " livres" }];
+      var blk = m.rooms.filter(function (r) { return r.blocked; }).length;
+      var chips = [{ cls: "ok", text: (m.rooms.length - occ.length - blk) + " livres" }];
+      if (blk) chips.push({ cls: "", text: blk + " não utilizar" });
       if (nx) chips.push({ cls: "", text: "Próxima saída " + showTime(isBlank(nx.saida) ? nx.sep : nx.saida) });
       places.push({
         slug: "central", kind: "central", color: COLORS[0], name: "Central", mark: "C",
