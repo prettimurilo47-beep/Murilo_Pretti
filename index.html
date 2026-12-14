@@ -261,6 +261,13 @@ main {
   background: var(--mute-soft); color: var(--ink);
   white-space: nowrap;
 }
+.chip.rel { font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--surface); border: 1.5px solid var(--ink-2); }
+.chip.rel.cat { font-weight: 800; color: var(--cat); border-color: var(--cat); background: color-mix(in srgb, var(--cat) 14%, var(--surface)); }
+dd.rel { font-size: 1.15em; font-weight: 600; }
+dd.rel.cat { font-weight: 800; color: var(--cat); }
+:root { --cat: #6a3aa8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cat: #c9a9f5; } }
+:root[data-theme="dark"] { --cat: #c9a9f5; }
 .chip.cem { background: var(--accent-soft); font-weight: 600; }
 .chip.ok { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
 .chip.warn { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
@@ -597,6 +604,7 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function cell(row, i) { return row && row[i] != null ? String(row[i]).replace(/\s+/g, " ").trim() : ""; }
   function fold(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase(); }
+  function isCat(v) { return /^CAT/.test(fold(v).trim()); }
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
   function isBlank(v) { return !v || v === "*" || v === "-"; }
 
@@ -818,9 +826,9 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
     body.appendChild(el("div", "name", s.nome));
     var meta = el("div", "meta");
     if (!isBlank(s.cemiterio)) meta.appendChild(el("span", "chip cem", s.cemiterio));
+    if (!isBlank(s.religiao)) meta.appendChild(el("span", "chip rel" + (isCat(s.religiao) ? " cat" : ""), s.religiao));
     if (!isBlank(s.convenio)) meta.appendChild(el("span", "chip", s.convenio));
     if (!isBlank(s.urna)) meta.appendChild(el("span", "chip", "Urna " + s.urna));
-    if (!isBlank(s.religiao)) meta.appendChild(el("span", "chip", s.religiao));
     body.appendChild(meta);
     c.appendChild(body);
 
@@ -858,7 +866,7 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
      ["Religião", s.religiao], ["Local", s.local], ["Urna", s.urna], ["Idade", isBlank(s.idade) ? "" : s.idade + (/^\d+$/.test(s.idade) ? " anos" : "")]].forEach(function (p) {
       if (isBlank(p[1])) return;
       dl.appendChild(el("dt", null, p[0]));
-      dl.appendChild(el("dd", "num", p[1]));
+      dl.appendChild(el("dd", "num" + (p[0] === "Religião" ? " rel" + (isCat(p[1]) ? " cat" : "") : ""), p[1]));
     });
     sheet.appendChild(dl);
 
