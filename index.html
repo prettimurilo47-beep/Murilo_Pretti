@@ -855,8 +855,7 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
 
     var dl = el("dl");
     [["Data", s.date ? dayLabel(s.date, new Date()) : s.data], ["Cemitério", s.cemiterio], ["Convênio", s.convenio],
-     ["Religião", s.religiao], ["Local", s.local], ["Urna", s.urna], ["Idade", isBlank(s.idade) ? "" : s.idade + (/^\d+$/.test(s.idade) ? " anos" : "")],
-     ["Linha na planilha", String(s.linha)]].forEach(function (p) {
+     ["Religião", s.religiao], ["Local", s.local], ["Urna", s.urna], ["Idade", isBlank(s.idade) ? "" : s.idade + (/^\d+$/.test(s.idade) ? " anos" : "")]].forEach(function (p) {
       if (isBlank(p[1])) return;
       dl.appendChild(el("dt", null, p[0]));
       dl.appendChild(el("dd", "num", p[1]));
