@@ -872,11 +872,9 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
 
     var row = el("div", "banner"); row.style.background = "transparent"; row.style.border = "0"; row.style.padding = "0";
     var actions = el("div", "row");
-    var open = el("a", "btn primary", "Abrir na planilha");
-    open.href = SHEET_URL + "#gid=0&range=A" + s.linha; open.target = "_blank"; open.rel = "noopener";
-    var close = el("button", "btn", "Fechar"); close.type = "button";
+    var close = el("button", "btn primary", "Fechar"); close.type = "button";
     close.addEventListener("click", closeDetail);
-    actions.appendChild(open); actions.appendChild(close);
+    actions.appendChild(close);
     row.appendChild(actions);
     sheet.appendChild(row);
 
