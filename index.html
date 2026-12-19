@@ -827,6 +827,7 @@ nav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink)
     var meta = el("div", "meta");
     if (!isBlank(s.cemiterio)) meta.appendChild(el("span", "chip cem", s.cemiterio));
     if (!isBlank(s.religiao)) meta.appendChild(el("span", "chip rel" + (isCat(s.religiao) ? " cat" : ""), s.religiao));
+    if (!isBlank(s.idade)) meta.appendChild(el("span", "chip num", s.idade));
     body.appendChild(meta);
     c.appendChild(body);
 
